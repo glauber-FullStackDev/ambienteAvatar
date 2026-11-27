@@ -1,0 +1,1412 @@
+{
+  "id": "e47d3b12-5933-4151-abe2-f45806b58243",
+  "revision": 0,
+  "last_node_id": 26,
+  "last_link_id": 33,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        30,
+        80
+      ],
+      "size": [
+        290,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "facefix_teste.mp4"
+      ],
+      "title": "1. Load source video"
+    },
+    {
+      "id": 2,
+      "type": "GetVideoComponents",
+      "pos": [
+        350,
+        80
+      ],
+      "size": [
+        285,
+        100
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            11,
+            32
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            8,
+            31
+          ],
+          "slot_index": 2
+        },
+        {
+          "name": "bit_depth",
+          "type": "COMBO",
+          "links": null,
+          "slot_index": 3
+        },
+        {
+          "name": "color_space",
+          "type": "COMBO",
+          "links": null,
+          "slot_index": 4
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetVideoComponents"
+      },
+      "widgets_values": [],
+      "title": "Original frames / audio / FPS"
+    },
+    {
+      "id": 3,
+      "type": "VRGDGFaceFixPrepareVideoShotAware",
+      "pos": [
+        680,
+        80
+      ],
+      "size": [
+        380,
+        310
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video_frames",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "face_video_512",
+          "type": "IMAGE",
+          "links": [
+            9
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "face_fix_context",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "links": [
+            29
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixPrepareVideoShotAware"
+      },
+      "widgets_values": [
+        0.4,
+        0.04,
+        12,
+        "Off (fastest)",
+        2,
+        0.15,
+        0.85
+      ],
+      "title": "2. VRGDG - tracked 512 x 512 face crop"
+    },
+    {
+      "id": 4,
+      "type": "UnetLoaderGGUF",
+      "pos": [
+        30,
+        520
+      ],
+      "size": [
+        290,
+        100
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UnetLoaderGGUF"
+      },
+      "widgets_values": [
+        "ltx-2.3-22b-distilled-1.1-Q4_K_M.gguf"
+      ],
+      "title": "LTX 2.3 Q4_K_M"
+    },
+    {
+      "id": 5,
+      "type": "DualCLIPLoaderGGUF",
+      "pos": [
+        30,
+        760
+      ],
+      "size": [
+        290,
+        121
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            4,
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DualCLIPLoaderGGUF"
+      },
+      "widgets_values": [
+        "gemma-3-12b-it-qat-UD-Q4_K_XL.gguf",
+        "ltx-2.3-22b-distilled_embeddings_connectors.safetensors",
+        "ltxv"
+      ],
+      "title": "Gemma + LTX connectors"
+    },
+    {
+      "id": 6,
+      "type": "VAELoaderKJ",
+      "pos": [
+        30,
+        1380
+      ],
+      "size": [
+        290,
+        121
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            10,
+            27
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoaderKJ"
+      },
+      "widgets_values": [
+        "ltx-2.3-22b-distilled_video_vae.safetensors",
+        "main_device",
+        "bf16"
+      ],
+      "title": "Video VAE"
+    },
+    {
+      "id": 7,
+      "type": "VAELoaderKJ",
+      "pos": [
+        30,
+        1600
+      ],
+      "size": [
+        290,
+        121
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            12
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoaderKJ"
+      },
+      "widgets_values": [
+        "ltx-2.3-22b-distilled_audio_vae.safetensors",
+        "main_device",
+        "bf16"
+      ],
+      "title": "Audio VAE"
+    },
+    {
+      "id": 8,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        350,
+        520
+      ],
+      "size": [
+        340,
+        121
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            17
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "glauberavatar.safetensors",
+        1.0
+      ],
+      "title": "Identity LoRA - glauberavatar"
+    },
+    {
+      "id": 9,
+      "type": "CLIPTextEncode",
+      "pos": [
+        350,
+        750
+      ],
+      "size": [
+        410,
+        260
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "glauberavatar, photorealistic video of the same man speaking, faithful facial identity, natural skin texture, clear eyes, anatomically correct mouth, preserve original head pose, gaze, expression, lighting, and timing of speech. No change to camera movement."
+      ],
+      "title": "Face repair prompt"
+    },
+    {
+      "id": 10,
+      "type": "CLIPTextEncode",
+      "pos": [
+        350,
+        1060
+      ],
+      "size": [
+        410,
+        215
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            7
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "distorted face, deformed mouth, crossed eyes, waxy skin, flickering, cartoon"
+      ],
+      "title": "Negative prompt"
+    },
+    {
+      "id": 11,
+      "type": "LTXVConditioning",
+      "pos": [
+        800,
+        790
+      ],
+      "size": [
+        290,
+        143
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 6
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 7
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "widget": {
+            "name": "frame_rate"
+          },
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            18
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            19
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVConditioning"
+      },
+      "widgets_values": [
+        25.0
+      ],
+      "title": "LTX conditioning"
+    },
+    {
+      "id": 12,
+      "type": "VAEEncode",
+      "pos": [
+        1130,
+        80
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            15
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      },
+      "widgets_values": [],
+      "title": "Encode tracked face sequence"
+    },
+    {
+      "id": 13,
+      "type": "LTXVAudioVAEEncode",
+      "pos": [
+        1130,
+        360
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 11
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Audio Latent",
+          "type": "LATENT",
+          "links": [
+            13
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVAudioVAEEncode"
+      },
+      "widgets_values": [],
+      "title": "Encode original audio"
+    },
+    {
+      "id": 14,
+      "type": "SolidMask",
+      "pos": [
+        790,
+        1430
+      ],
+      "size": [
+        285,
+        121
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            14
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SolidMask"
+      },
+      "widgets_values": [
+        0.0,
+        512,
+        512
+      ],
+      "title": "Zero mask - lock audio"
+    },
+    {
+      "id": 15,
+      "type": "SetLatentNoiseMask",
+      "pos": [
+        1470,
+        360
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 13
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            16
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetLatentNoiseMask"
+      },
+      "widgets_values": [],
+      "title": "Preserve audio latent"
+    },
+    {
+      "id": 16,
+      "type": "LTXVConcatAVLatent",
+      "pos": [
+        1810,
+        80
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video_latent",
+          "type": "LATENT",
+          "link": 15
+        },
+        {
+          "name": "audio_latent",
+          "type": "LATENT",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            24
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVConcatAVLatent"
+      },
+      "widgets_values": [],
+      "title": "Combine video + audio latents"
+    },
+    {
+      "id": 17,
+      "type": "CFGGuider",
+      "pos": [
+        1130,
+        790
+      ],
+      "size": [
+        300,
+        143
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 17
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 18
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            21
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CFGGuider"
+      },
+      "widgets_values": [
+        1.0
+      ],
+      "title": "CFG 1 - identity LoRA"
+    },
+    {
+      "id": 18,
+      "type": "RandomNoise",
+      "pos": [
+        1470,
+        750
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            20
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "title": "Fixed noise seed"
+    },
+    {
+      "id": 19,
+      "type": "KSamplerSelect",
+      "pos": [
+        1470,
+        940
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            22
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ],
+      "title": "Euler sampler"
+    },
+    {
+      "id": 20,
+      "type": "ManualSigmas",
+      "pos": [
+        1470,
+        1130
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            23
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ManualSigmas"
+      },
+      "widgets_values": [
+        "0.725, 0.421875, 0.0"
+      ],
+      "title": "Correction strength - sigmas"
+    },
+    {
+      "id": 21,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        2170,
+        320
+      ],
+      "size": [
+        300,
+        165
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 20
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 21
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 22
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 23
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            25
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "title": "3. LTX temporal regeneration"
+    },
+    {
+      "id": 22,
+      "type": "LTXVSeparateAVLatent",
+      "pos": [
+        2510,
+        320
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "av_latent",
+          "type": "LATENT",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video_latent",
+          "type": "LATENT",
+          "links": [
+            26
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "audio_latent",
+          "type": "LATENT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVSeparateAVLatent"
+      },
+      "widgets_values": [],
+      "title": "Separate video / audio latents"
+    },
+    {
+      "id": 23,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        2850,
+        320
+      ],
+      "size": [
+        300,
+        187
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 26
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            28
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        512,
+        64,
+        48,
+        16
+      ],
+      "title": "Decode repaired face"
+    },
+    {
+      "id": 24,
+      "type": "VRGDGFaceFixComposite",
+      "pos": [
+        3190,
+        80
+      ],
+      "size": [
+        400,
+        143
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ltx_face_frames",
+          "type": "IMAGE",
+          "link": 28
+        },
+        {
+          "name": "face_fix_context",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "repaired_video_frames",
+          "type": "IMAGE",
+          "links": [
+            30
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "applied_face_mask",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "repaired_frame_count",
+          "type": "INT",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixComposite"
+      },
+      "widgets_values": [
+        18,
+        0.65
+      ],
+      "title": "4. VRGDG - Composite Repaired Video (no landmark warp)"
+    },
+    {
+      "id": 25,
+      "type": "CreateVideo",
+      "pos": [
+        3580,
+        80
+      ],
+      "size": [
+        300,
+        187
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 30
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": 31
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 32
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            33
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        30.0,
+        "auto",
+        "sRGB"
+      ],
+      "title": "5. Restore original audio and FPS"
+    },
+    {
+      "id": 26,
+      "type": "SaveVideo",
+      "pos": [
+        3920,
+        80
+      ],
+      "size": [
+        320,
+        300
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 33
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "facefix/teste_corrigido_v2",
+        "auto",
+        "auto"
+      ],
+      "title": "Save repaired video"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      8,
+      0,
+      "MODEL"
+    ],
+    [
+      4,
+      5,
+      0,
+      9,
+      0,
+      "CLIP"
+    ],
+    [
+      5,
+      5,
+      0,
+      10,
+      0,
+      "CLIP"
+    ],
+    [
+      6,
+      9,
+      0,
+      11,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      10,
+      0,
+      11,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      8,
+      2,
+      2,
+      11,
+      2,
+      "FLOAT"
+    ],
+    [
+      9,
+      3,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      6,
+      0,
+      12,
+      1,
+      "VAE"
+    ],
+    [
+      11,
+      2,
+      1,
+      13,
+      0,
+      "AUDIO"
+    ],
+    [
+      12,
+      7,
+      0,
+      13,
+      1,
+      "VAE"
+    ],
+    [
+      13,
+      13,
+      0,
+      15,
+      0,
+      "LATENT"
+    ],
+    [
+      14,
+      14,
+      0,
+      15,
+      1,
+      "MASK"
+    ],
+    [
+      15,
+      12,
+      0,
+      16,
+      0,
+      "LATENT"
+    ],
+    [
+      16,
+      15,
+      0,
+      16,
+      1,
+      "LATENT"
+    ],
+    [
+      17,
+      8,
+      0,
+      17,
+      0,
+      "MODEL"
+    ],
+    [
+      18,
+      11,
+      0,
+      17,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      19,
+      11,
+      1,
+      17,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      20,
+      18,
+      0,
+      21,
+      0,
+      "NOISE"
+    ],
+    [
+      21,
+      17,
+      0,
+      21,
+      1,
+      "GUIDER"
+    ],
+    [
+      22,
+      19,
+      0,
+      21,
+      2,
+      "SAMPLER"
+    ],
+    [
+      23,
+      20,
+      0,
+      21,
+      3,
+      "SIGMAS"
+    ],
+    [
+      24,
+      16,
+      0,
+      21,
+      4,
+      "LATENT"
+    ],
+    [
+      25,
+      21,
+      0,
+      22,
+      0,
+      "LATENT"
+    ],
+    [
+      26,
+      22,
+      0,
+      23,
+      0,
+      "LATENT"
+    ],
+    [
+      27,
+      6,
+      0,
+      23,
+      1,
+      "VAE"
+    ],
+    [
+      28,
+      23,
+      0,
+      24,
+      0,
+      "IMAGE"
+    ],
+    [
+      29,
+      3,
+      1,
+      24,
+      1,
+      "VRGDG_FACE_FIX_CONTEXT"
+    ],
+    [
+      30,
+      24,
+      0,
+      25,
+      0,
+      "IMAGE"
+    ],
+    [
+      31,
+      2,
+      2,
+      25,
+      1,
+      "FLOAT"
+    ],
+    [
+      32,
+      2,
+      1,
+      25,
+      2,
+      "AUDIO"
+    ],
+    [
+      33,
+      25,
+      0,
+      26,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        35,
+        35
+      ]
+    }
+  },
+  "version": 0.4
+}

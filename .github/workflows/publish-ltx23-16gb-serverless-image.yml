@@ -1,19 +1,7 @@
 name: Build and publish LTX 2.3 GGUF 16GB Serverless image
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/publish-ltx23-16gb-serverless-image.yml
-      - ltx-2.3-16gb/**
-      - ltx-2.3-16gb-serverless/**
   workflow_dispatch:
-    inputs:
-      image_tag:
-        description: Additional image tag
-        required: false
-        default: ""
-        type: string
 
 concurrency:
   group: publish-ltx23-16gb-serverless-image
@@ -55,9 +43,6 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=v1.0
-            type=raw,value=latest
-            type=raw,value=${{ inputs.image_tag }},enable=${{ github.event_name == 'workflow_dispatch' && inputs.image_tag != '' }}
             type=sha,format=long
           labels: |
             org.opencontainers.image.title=LTX 2.3 IA2V GGUF 16GB Serverless

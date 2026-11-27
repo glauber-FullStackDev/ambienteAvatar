@@ -32,6 +32,7 @@ import requests
 
 from workflow_api import build_job_workflow
 from job_progress import tracker
+from face_fix import job_directory, run_face_fix
 
 LOG = logging.getLogger("ltx23-16gb-serverless")
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
@@ -287,6 +288,13 @@ def validate_input(raw: dict[str, Any]) -> dict[str, Any]:
     if temporal_overlap >= temporal_size:
         raise InputError("temporal_overlap precisa ser menor que temporal_size")
 
+    face_fix = raw.get("face_fix")
+    if face_fix is not None and not isinstance(face_fix, dict):
+        raise InputError("face_fix precisa ser um objeto")
+    if face_fix and set(face_fix) - {"enabled"}:
+        raise InputError("face_fix aceita apenas enabled")
+    face_fix_enabled = False if face_fix is None else _boolean(face_fix.get("enabled", False), "face_fix.enabled")
+
     return {
         "project_id": project_id,
         "job_id": job_id,
@@ -312,6 +320,7 @@ def validate_input(raw: dict[str, Any]) -> dict[str, Any]:
         "refine_sigmas": _sigmas(raw.get("refine_sigmas"), "refine_sigmas"),
         "webhook_url": webhook_url,
         "webhook_extra_params": dict(extra_params),
+        "_face_fix_enabled": face_fix_enabled,
     }
 
 
@@ -551,6 +560,7 @@ def _cleanup(job_id: str) -> None:
         COMFYUI_HOME / "input/jobs" / job_id,
         COMFYUI_HOME / "output/video/jobs" / job_id,
         COMFYUI_HOME / "output/images/last_frame/jobs" / job_id,
+        COMFYUI_HOME / "output/facefix/jobs" / job_directory(job_id),
     ):
         shutil.rmtree(path, ignore_errors=True)
 
@@ -601,9 +611,26 @@ def run_job(values: dict[str, Any], job_id: str) -> dict[str, Any]:
             raise RuntimeError(f"ComfyUI recusou o workflow: {response.text}")
         tracker.attach_comfy(job_id)
         _wait_for_history(prompt_id)
-        tracker.set_phase(job_id, "uploading")
         video = _newest_file(COMFYUI_HOME / "output/video/jobs" / job_id, ".mp4")
         last_frame = _newest_file(COMFYUI_HOME / "output/images/last_frame/jobs" / job_id, ".png")
+        if values.get("_face_fix_enabled"):
+            try:
+                if (workflow.get("350", {}).get("inputs", {}).get("lora_name") != "glauberavatar.safetensors"
+                        or workflow.get("317", {}).get("inputs", {}).get("unet_name") != "ltx-2.3-22b-distilled-1.1-Q4_K_M.gguf"
+                        or values["lora_strength"] <= 0
+                        or "glauberavatar" not in values["prompt"].lower()):
+                    raise ValueError("identidade pessoal compatível não confirmada")
+                video, last_frame = run_face_fix(
+                    video, job_id, COMFYUI_HOME, COMFYUI_URL, _wait_for_history,
+                    _restart_comfyui,
+                )
+            except Exception as error:
+                detail = str(error).lower()
+                reason = ("no_face" if "no face was detected" in detail or "no fresh face" in detail
+                          else "timeout" if isinstance(error, TimeoutError)
+                          else type(error).__name__)
+                LOG.warning("face_fix job=%s status=failed_or_skipped reason=%s", job_id, reason)
+        tracker.set_phase(job_id, "uploading")
         prefix = os.environ.get("MINIO_OUTPUT_PREFIX", "ltx-ia2v/results").strip("/")
         client = _s3_client()
         video_url = _upload_result(client, video, f"{prefix}/{job_id}/video.mp4")

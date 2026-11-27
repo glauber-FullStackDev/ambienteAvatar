@@ -68,6 +68,10 @@ def main() -> None:
         )
     )
     missing = sorted(required - set(comfy_nodes.NODE_CLASS_MAPPINGS))
+    if os.environ.get("FACE_FIX_SMOKE") == "1":
+        face_nodes = [name for name in comfy_nodes.NODE_CLASS_MAPPINGS if name.startswith("VRGDGFaceFix")]
+        if len(face_nodes) < 12:
+            raise SystemExit(f"Face Fix incompleto: apenas {len(face_nodes)} nodes registrados")
     if missing:
         raise SystemExit(
             "Nodes exigidos pelo workflow serverless 16 GB nao carregaram: "

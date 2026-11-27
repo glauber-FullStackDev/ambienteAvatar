@@ -47,6 +47,54 @@ No primeiro boot o worker baixa os ~26 GiB de modelos para `$MODELS_ROOT`
 
 ## API
 
+### Face Fix V2 opcional
+
+Para solicitar a etapa adicional, acrescente `"face_fix": {"enabled": true}`
+ao corpo de `/submit` ou ao objeto `input` das rotas RunPod. Omitir o campo,
+enviar `null` ou `{"enabled": false}` preserva o fluxo anterior. Exemplo:
+
+```json
+{
+  "input": {
+    "image_url": "https://minio.example.com/input/avatar.png",
+    "audio_url": "https://minio.example.com/input/fala.wav",
+    "face_fix": {"enabled": true}
+  }
+}
+```
+
+O exemplo usa o envelope de `POST /{endpointId}/run`; em `/submit`, envie os
+campos diretamente e informe `project_id`. A resposta, o webhook e o status
+mantêm os campos anteriores. `comfy_prompt_id` continua identificando a geração
+original; as URLs apontam para o vídeo final e seu último frame.
+
+O V2 usa o workflow e a identidade `glauberavatar` aprovados, com o modelo Q4.
+Ele é ignorado quando a identidade, a LoRA ativa ou o modelo não correspondem.
+O vídeo deve conter áudio. Se não houver rosto, a correção falhar, o áudio não
+puder ser remultiplexado ou as verificações de duração, frames, FPS e dimensões
+falharem, o resultado original é publicado. O motivo fica no log do worker
+(`face_fix`); não há indicação adicional na resposta. A correção pode aumentar
+tempo e uso de memória significativamente. Durações e qualidade visual ainda
+precisam ser validadas em GPU antes do uso em produção; não há garantia de
+suporte para todos os comprimentos.
+
+O timeout do ComfyUI usa `COMFY_TIMEOUT_SECONDS` por etapa; operações locais de
+mídia usam `FACE_FIX_MEDIA_TIMEOUT_SECONDS` (padrão 600). A imagem inclui o
+workflow V2 e o VRGDG fixado; nenhuma instalação manual é necessária no boot.
+
+**Licença:** os nodes opcionais do VRGDG têm uma licença própria, distinta da
+Apache 2.0 do repositório principal. Ela permite produção interna de conteúdo,
+mas prevê licença comercial separada para determinadas ofertas monetizadas de
+software ou acesso hospedado. Confira `optional_nodes/LICENSE` no commit
+`b00d2f64268a9aba6ec39d1fc4efce302df3b3c8` e os avisos dos assets de terceiros
+antes de distribuir ou oferecer o serviço.
+
+O workflow de publicação serverless é manual e publica apenas uma tag de SHA;
+ele não atualiza `latest` nem `v1.0`. Antes de um deploy, confirme o digest da
+imagem efetivamente em uso e mantenha-o disponível para rollback. O ID local
+registrado na especificação não é um digest de registry. A aprovação do deploy
+e os testes de imagem/GPU são necessários antes de trocar a imagem em produção.
+
 ### `POST /submit` → 202
 
 ```json
@@ -236,4 +284,5 @@ python3 ltx-2.3-16gb-serverless/tests/test_serverless_contract.py
 python3 ltx-2.3-16gb-serverless/tests/test_runpod_compat.py
 python3 ltx-2.3-16gb-serverless/tests/test_queue.py
 python3 ltx-2.3-16gb-serverless/tests/test_dashboard_progress.py
+python3 ltx-2.3-16gb-serverless/tests/test_face_fix.py
 ```
